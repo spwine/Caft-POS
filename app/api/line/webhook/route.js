@@ -26,10 +26,6 @@ export async function POST(req) {
         ev.message?.type === "text" &&
         ev.source?.userId
       ) {
-        if (ev.message.text.trim().toLowerCase() === "myid") {
-          await replyText(ev.replyToken, `userId ของคุณ:\n${ev.source.userId}`);
-          continue;
-        }
         const m = ev.message.text.match(/ออเดอร์\s*#(\d+)/);
         if (!m) continue;
         const { data: o } = await db()
