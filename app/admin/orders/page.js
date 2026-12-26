@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { jfetch } from '@/lib/client';
-import { baht } from '@/lib/util';
+import { baht, optText } from '@/lib/util';
 
 let audioCtx = null;
 function beep() {
@@ -102,6 +102,7 @@ export default function OrdersPage() {
                   <div>
                     <p className="font-bold">
                       #{o.order_no} · {o.customer_name}
+                      {o.is_group && <span className="ml-2 rounded-full bg-caramel px-2 py-0.5 text-xs text-white">กลุ่ม</span>}
                     </p>
                     {o.location && <p className="text-xs text-mocha">📍 {o.location}</p>}
                     <p className="text-xs text-mocha">
@@ -113,7 +114,8 @@ export default function OrdersPage() {
                 <ul className="text-sm">
                   {o.order_items.map((i, k) => (
                     <li key={k}>
-                      • {i.name}{i.option ? ` (${i.option})` : ''} × {i.qty}
+                      • {i.name}{optText(i) ? ` (${optText(i)})` : ''} × {i.qty}
+                      {i.member && <span className="text-xs text-mocha"> — {i.member}</span>}
                     </li>
                   ))}
                 </ul>

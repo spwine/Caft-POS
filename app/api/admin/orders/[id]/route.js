@@ -47,7 +47,9 @@ export async function PATCH(req, { params }) {
   }
 
   // แจ้งลูกค้า (push นับโควตา OA)
-  if (process.env.NOTIFY_CUSTOMER !== 'false' && order.status !== status) {
+  // ออเดอร์กลุ่ม (group:...) ไม่มี LINE userId ปลายทาง จึงไม่ push
+  const isGroup = order.line_user_id.startsWith('group:');
+  if (!isGroup && process.env.NOTIFY_CUSTOMER !== 'false' && order.status !== status) {
     if (status === 'ready') {
       await pushText(order.line_user_id, `☕ ออเดอร์ #${order.order_no} พร้อมรับแล้วค่ะ 🐾\nขอบคุณที่อุดหนุน CAFT นะคะ`);
     } else if (status === 'pending_payment') {

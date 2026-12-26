@@ -1,7 +1,7 @@
 import { db } from '@/lib/supabase';
 import { getLineUser } from '@/lib/auth';
 import { notifyOwner } from '@/lib/line';
-import { baht } from '@/lib/util';
+import { baht, optText } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +15,7 @@ export async function POST(req, { params }) {
   const sb = db();
   const { data: order } = await sb
     .from('orders')
-    .select('id,order_no,customer_name,location,note,total,status,line_user_id,order_items(name,option,qty)')
+    .select('id,order_no,customer_name,location,note,total,status,line_user_id,order_items(name,option,options,qty)')
     .eq('id', id)
     .maybeSingle();
   if (!order || order.line_user_id !== user.id) return bad('ไม่พบออเดอร์', 404);
@@ -39,7 +39,9 @@ export async function POST(req, { params }) {
     .update({ slip_path: path, status: 'slip_uploaded', updated_at: new Date().toISOString() })
     .eq('id', id);
 
-  const lines = order.order_items.map((i) => `• ${i.name}${i.option ? ` (${i.option})` : ''} x${i.qty}`).join('\n');
+  const lines = order.order_items
+    .map((i) => `• ${i.name}${optText(i) ? ` (${optText(i)})` : ''} x${i.qty}`)
+    .join('\n');
   await notifyOwner(
     `🔔 ออเดอร์ใหม่ #${order.order_no} — ${baht(order.total)}\n` +
       `${order.customer_name}${order.location ? ` | ${order.location}` : ''}\n${lines}` +

@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 import { useLiff } from '@/components/LiffProvider';
 import { compressImage } from '@/lib/client';
-import { baht, STATUS } from '@/lib/util';
+import { baht, optText, STATUS } from '@/lib/util';
 
 const STEPS = ['pending_payment', 'slip_uploaded', 'preparing', 'ready', 'completed'];
 
@@ -53,7 +53,7 @@ export default function OrderPage() {
       try {
         const type = liff?.getContext?.()?.type;
         if (liff?.isInClient?.() && ['utou', 'room', 'group'].includes(type)) {
-          const lines = order.order_items.map((i) => `• ${i.name}${i.option ? ` (${i.option})` : ''} x${i.qty}`).join('\n');
+          const lines = order.order_items.map((i) => `• ${i.name}${optText(i) ? ` (${optText(i)})` : ''} x${i.qty}`).join('\n');
           await liff.sendMessages([
             { type: 'text', text: `🧾 ออเดอร์ #${order.order_no}\n${lines}\nรวม ${baht(order.total)} (โอนแล้ว แนบสลิปในระบบ)` },
           ]);
@@ -125,7 +125,7 @@ export default function OrderPage() {
       <div className="card">
         {order.order_items.map((i, k) => (
           <div key={k} className="flex justify-between py-1 text-sm">
-            <span>{i.name}{i.option ? ` (${i.option})` : ''} × {i.qty}</span>
+            <span>{i.name}{optText(i) ? ` (${optText(i)})` : ''} × {i.qty}</span>
             <span>{baht(i.unit_price * i.qty)}</span>
           </div>
         ))}

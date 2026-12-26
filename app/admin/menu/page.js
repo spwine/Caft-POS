@@ -1,26 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { compressImage, jfetch } from '@/lib/client';
 import { baht } from '@/lib/util';
 
-// ตัวเลือกเก็บเป็นข้อความบรรทัดละ 1 ตัวเลือก: ชื่อ=ราคาเพิ่ม เช่น "เย็น=5"
-const optsToText = (o) => (o || []).map((x) => `${x.name}=${x.extra}`).join('\n');
-const textToOpts = (t) =>
-  t
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const [name, extra] = l.split('=');
-      return { name: name.trim(), extra: Number(extra) || 0 };
-    });
-
-const EMPTY = { id: null, category_id: '', name: '', description: '', price: '', image_url: '', optionsText: '', is_available: true };
+const EMPTY = { id: null, category_id: '', name: '', description: '', price: '', image_url: '', group_ids: [], is_available: true };
 
 export default function MenuPage() {
   const [cats, setCats] = useState([]);
   const [items, setItems] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,6 +18,7 @@ export default function MenuPage() {
     const d = await jfetch('/api/admin/menu');
     setCats(d.categories);
     setItems(d.items);
+    setGroups(d.groups);
   }, []);
   useEffect(() => {
     load();
@@ -66,9 +57,12 @@ export default function MenuPage() {
       description: it.description,
       price: it.price,
       image_url: it.image_url || '',
-      optionsText: optsToText(it.options),
+      group_ids: it.group_ids || [],
       is_available: it.is_available,
     });
+
+  const toggleGroup = (gid) =>
+    setForm((f) => ({ ...f, group_ids: f.group_ids.includes(gid) ? f.group_ids.filter((x) => x !== gid) : [...f.group_ids, gid] }));
 
   async function save(e) {
     e.preventDefault();
@@ -79,7 +73,7 @@ export default function MenuPage() {
       price: form.price,
       image_url: form.image_url,
       is_available: form.is_available,
-      options: textToOpts(form.optionsText),
+      group_ids: form.group_ids,
     };
     await run(() =>
       form.id
@@ -104,6 +98,8 @@ export default function MenuPage() {
     setBusy(false);
   }
 
+  const groupName = (id) => groups.find((g) => g.id === id)?.name;
+
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
@@ -119,6 +115,11 @@ export default function MenuPage() {
           </button>
         </div>
       </div>
+
+      <Link href="/admin/options" className="card flex items-center justify-between text-sm font-bold">
+        <span>🧩 จัดการชุดตัวเลือก (เมล็ดกาแฟ, ความหวาน, น้ำแข็ง …)</span>
+        <span>→</span>
+      </Link>
 
       {cats.length === 0 && <p className="py-10 text-center text-mocha">เริ่มจากกด “+ หมวด” เพื่อสร้างหมวดแรก</p>}
 
@@ -136,9 +137,9 @@ export default function MenuPage() {
               {it.image_url && <img src={it.image_url} alt="" className="h-12 w-12 rounded-lg object-cover" />}
               <button className="min-w-0 flex-1 text-left" onClick={() => edit(it)}>
                 <p className="font-bold">{it.name}</p>
-                <p className="text-xs text-mocha">
+                <p className="truncate text-xs text-mocha">
                   {baht(it.price)}
-                  {it.options?.length > 0 && ` · ${it.options.length} ตัวเลือก`}
+                  {it.group_ids?.length > 0 && ` · ${it.group_ids.map(groupName).filter(Boolean).join(', ')}`}
                 </p>
               </button>
               <button className={`btn ${it.is_available ? 'btn-ghost' : 'btn-danger'}`} onClick={() => toggleAvail(it)}>
@@ -177,16 +178,34 @@ export default function MenuPage() {
               <label className="label">คำอธิบาย</label>
               <input className="input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
+
             <div>
-              <label className="label">ตัวเลือก (บรรทัดละ 1 อย่าง รูปแบบ ชื่อ=ราคาที่บวกเพิ่ม)</label>
-              <textarea
-                className="input"
-                rows={3}
-                placeholder={'ร้อน=0\nเย็น=5\nปั่น=10'}
-                value={form.optionsText}
-                onChange={(e) => setForm({ ...form, optionsText: e.target.value })}
-              />
+              <label className="label">ชุดตัวเลือกที่ใช้กับเมนูนี้</label>
+              {groups.length === 0 ? (
+                <p className="rounded-xl bg-white p-3 text-xs text-mocha">
+                  ยังไม่มีชุดตัวเลือก สร้างได้ที่หน้า “จัดการชุดตัวเลือก” แล้วกลับมาติ๊กเลือกที่นี่
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {groups.map((g) => {
+                    const on = form.group_ids.includes(g.id);
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => toggleGroup(g.id)}
+                        className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 ${
+                          on ? 'bg-espresso text-cream ring-espresso' : 'bg-white ring-latte'
+                        }`}
+                      >
+                        {on ? '✓ ' : ''}{g.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
+
             <div>
               <label className="label">รูปเมนู</label>
               {form.image_url && <img src={form.image_url} alt="" className="mb-2 h-24 rounded-lg object-cover" />}

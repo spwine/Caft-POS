@@ -12,7 +12,7 @@ export async function GET(req, { params }) {
   const sb = db();
   const { data: order } = await sb
     .from('orders')
-    .select('id,order_no,customer_name,location,note,total,status,slip_path,created_at,line_user_id,order_items(name,option,unit_price,qty)')
+    .select('id,order_no,customer_name,location,note,total,status,slip_path,created_at,line_user_id,order_items(name,option,options,unit_price,qty)')
     .eq('id', id)
     .maybeSingle();
   if (!order || order.line_user_id !== user.id) {

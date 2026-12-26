@@ -1,0 +1,43 @@
+import { db } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/auth';
+import { bkkDate, bkkDayStartISO, daysAgoDate } from '@/lib/util';
+
+export const dynamic = 'force-dynamic';
+
+// ยอดสั่งต่อเมนู: นับเฉพาะออเดอร์ที่ยืนยันรับเงินแล้ว (กำลังทำ/พร้อมรับ/เสร็จสิ้น)
+export async function GET(req) {
+  const deny = await requireAdmin();
+  if (deny) return deny;
+  const range = new URL(req.url).searchParams.get('range') || 'today';
+  const today = bkkDate();
+  const startDate = range === 'month' ? `${today.slice(0, 7)}-01` : range === '7d' ? daysAgoDate(6) : today;
+
+  const sb = db();
+  const agg = new Map();
+  const PAGE = 1000;
+  for (let from = 0; from < PAGE * 20; from += PAGE) {
+    const { data, error } = await sb
+      .from('order_items')
+      .select('name,qty,unit_price,orders!inner(status,created_at)')
+      .in('orders.status', ['preparing', 'ready', 'completed'])
+      .gte('orders.created_at', bkkDayStartISO(startDate))
+      .order('id')
+      .range(from, from + PAGE - 1);
+    if (error) return Response.json({ error: error.message }, { status: 500 });
+    for (const r of data) {
+      const a = agg.get(r.name) || { name: r.name, qty: 0, revenue: 0 };
+      a.qty += r.qty;
+      a.revenue += Number(r.unit_price) * r.qty;
+      agg.set(r.name, a);
+    }
+    if (data.length < PAGE) break;
+  }
+  const items = [...agg.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue);
+  return Response.json({
+    range,
+    from: startDate,
+    items,
+    totalQty: items.reduce((s, i) => s + i.qty, 0),
+    totalRevenue: items.reduce((s, i) => s + i.revenue, 0),
+  });
+}

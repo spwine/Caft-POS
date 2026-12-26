@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { jfetch } from '@/lib/client';
 
@@ -21,7 +22,12 @@ export default function SettingsPage() {
     try {
       const { settings } = await jfetch('/api/admin/settings', {
         method: 'PATCH',
-        body: { shop_name: s.shop_name, closed_message: s.closed_message, promptpay_id: s.promptpay_id },
+        body: {
+          shop_name: s.shop_name,
+          closed_message: s.closed_message,
+          promptpay_id: s.promptpay_id,
+          buildings: String(s.buildingsText ?? (s.buildings || []).join(', ')).split(','),
+        },
       });
       setS(settings);
       setMsg('บันทึกแล้ว ✓');
@@ -61,12 +67,22 @@ export default function SettingsPage() {
           <input className="input" inputMode="numeric" value={s.promptpay_id} onChange={(e) => setS({ ...s, promptpay_id: e.target.value })} />
         </div>
         <div>
+          <label className="label">ตึกที่ส่งได้ (คั่นด้วยเครื่องหมายจุลภาค)</label>
+          <input
+            className="input"
+            value={s.buildingsText ?? (s.buildings || []).join(', ')}
+            onChange={(e) => setS({ ...s, buildingsText: e.target.value })}
+            placeholder="ตึก A, ตึก B"
+          />
+        </div>
+        <div>
           <label className="label">ข้อความตอนร้านปิด</label>
           <input className="input" value={s.closed_message} onChange={(e) => setS({ ...s, closed_message: e.target.value })} />
         </div>
         <button className="btn btn-primary w-full" disabled={busy}>บันทึก</button>
       </form>
 
+      <Link href="/admin/groups" className="btn btn-ghost w-full">👥 ออเดอร์กลุ่ม (ส่งที่ทำงาน)</Link>
       <button className="btn btn-ghost w-full" onClick={testNotify}>🔔 ทดสอบแจ้งเตือนเข้าไลน์</button>
       {msg && <p className="text-center text-sm text-mocha">{msg}</p>}
       <button className="btn btn-danger w-full" onClick={logout}>ออกจากระบบ</button>
