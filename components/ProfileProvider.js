@@ -51,15 +51,9 @@ export default function ProfileProvider({ children }) {
 }
 
 function ProfileModal({ initial, fallbackName, buildings, required, onClose, onSave }) {
-  const [name, setName] = useState(initial?.name || fallbackName);
   const [building, setBuilding] = useState(initial?.building || '');
-  const [room, setRoom] = useState(initial?.room || '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-
-  useEffect(() => {
-    if (!initial && !name && fallbackName) setName(fallbackName);
-  }, [fallbackName]); // eslint-disable-line
 
   async function submit(e) {
     e.preventDefault();
@@ -67,7 +61,8 @@ function ProfileModal({ initial, fallbackName, buildings, required, onClose, onS
     setBusy(true);
     setErr('');
     try {
-      await onSave({ name, building, room });
+      // ชื่อใช้ชื่อไลน์ของลูกค้าโดยอัตโนมัติ
+      await onSave({ name: initial?.name || fallbackName, building });
     } catch (e2) {
       setErr(e2.message);
       setBusy(false);
@@ -83,11 +78,11 @@ function ProfileModal({ initial, fallbackName, buildings, required, onClose, onS
       >
         <div>
           <h3 className="font-display text-xl font-bold">{required ? 'ให้ส่งที่ไหนดี? 🐾' : 'ที่อยู่จัดส่ง'}</h3>
-          <p className="text-sm text-mocha">ตั้งครั้งเดียว ครั้งหน้าไม่ต้องกรอกใหม่</p>
+          <p className="text-sm text-mocha">เลือกตึกครั้งเดียว ครั้งหน้าไม่ต้องเลือกใหม่</p>
         </div>
 
         <div>
-          <label className="label">ตึก</label>
+          <label className="label">ตึกที่ให้ส่ง</label>
           <div className="flex flex-wrap gap-2">
             {buildings.map((b) => (
               <button
@@ -102,16 +97,6 @@ function ProfileModal({ initial, fallbackName, buildings, required, onClose, onS
               </button>
             ))}
           </div>
-        </div>
-
-        <div>
-          <label className="label">ชั้น / ห้อง</label>
-          <input className="input" value={room} onChange={(e) => setRoom(e.target.value)} placeholder="เช่น ชั้น 5 ห้อง 512" maxLength={60} required />
-        </div>
-
-        <div>
-          <label className="label">ชื่อที่ใช้เรียก</label>
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} required />
         </div>
 
         {err && <p className="text-sm text-red-600">{err}</p>}

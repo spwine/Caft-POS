@@ -55,7 +55,7 @@ export default function MenuPage() {
           </span>
           {profile && (
             <button onClick={edit} className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-              📍 {profile.building} {profile.room} · แก้ไข
+              📍 ส่งที่ {profile.building} · แก้ไข
             </button>
           )}
         </div>

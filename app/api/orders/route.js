@@ -22,7 +22,7 @@ export async function POST(req) {
   if (!settings?.is_open) return bad(settings?.closed_message || 'ร้านปิดอยู่ตอนนี้');
 
   // ที่อยู่จัดส่งมาจากโปรไฟล์ในฐานข้อมูล
-  const { data: profile } = await sb.from('customers').select('name,building,room').eq('line_user_id', user.id).maybeSingle();
+  const { data: profile } = await sb.from('customers').select('name,building').eq('line_user_id', user.id).maybeSingle();
   if (!profile?.building) return bad('กรุณาตั้งค่าที่อยู่จัดส่งก่อนสั่ง');
 
   const items = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
@@ -40,7 +40,7 @@ export async function POST(req) {
     .insert({
       line_user_id: user.id,
       customer_name: profile.name || user.name || 'ลูกค้า',
-      location: `${profile.building} ${profile.room}`.trim(),
+      location: profile.building,
       note: String(body.note || '').slice(0, 200),
       total,
     })

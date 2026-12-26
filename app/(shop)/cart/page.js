@@ -75,15 +75,12 @@ export default function CartPage() {
           <div>
             <p className="label !mb-0">ส่งที่</p>
             {profile ? (
-              <>
-                <p className="font-bold">📍 {profile.building} · {profile.room}</p>
-                <p className="text-sm text-mocha">{profile.name}</p>
-              </>
+              <p className="font-bold">📍 {profile.building}</p>
             ) : (
-              <p className="text-sm text-mocha">ยังไม่ได้ตั้งที่อยู่</p>
+              <p className="text-sm text-mocha">ยังไม่ได้เลือกตึก</p>
             )}
           </div>
-          <button className="btn btn-ghost" onClick={edit}>{profile ? 'แก้ไข' : 'ตั้งที่อยู่'}</button>
+          <button className="btn btn-ghost" onClick={edit}>{profile ? 'เปลี่ยนตึก' : 'เลือกตึก'}</button>
         </div>
         <div>
           <label className="label">หมายเหตุ</label>
