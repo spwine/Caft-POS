@@ -12,6 +12,8 @@ export default function FinancePage() {
   const [rows, setRows] = useState([]);
   const [tab, setTab] = useState('delivery');
   const [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState([]);
+  const [qtys, setQtys] = useState({});
   const [f, setF] = useState({ entry_date: bkkDate(), source: 'grab', category: EXPENSE_CATS[0], amount: '', fee: '', orders_count: '', note: '' });
 
   const load = useCallback(async () => {
@@ -21,6 +23,12 @@ export default function FinancePage() {
   useEffect(() => {
     load().catch(() => {});
   }, [load]);
+  useEffect(() => {
+    jfetch('/api/admin/menu').then((d) => setMenu(d.items || [])).catch(() => {});
+  }, []);
+  const itemsPicked = menu
+    .filter((m) => Number(qtys[m.id]) > 0)
+    .map((m) => ({ item_id: m.id, name: m.name, qty: Number(qtys[m.id]) }));
 
   const income = rows.filter((r) => r.kind === 'income');
   const expenses = rows.filter((r) => r.kind === 'expense');
@@ -44,9 +52,11 @@ export default function FinancePage() {
           fee: tab === 'expense' ? 0 : f.fee,
           orders_count: tab === 'expense' ? 0 : f.orders_count,
           note: f.note,
+          items: tab === 'expense' ? [] : itemsPicked,
         },
       });
       setF({ ...f, amount: '', fee: '', orders_count: '', note: '' });
+      setQtys({});
       await load();
     } catch (e2) {
       alert(e2.message);
@@ -161,6 +171,31 @@ export default function FinancePage() {
             <input className="input" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
           </div>
         </div>
+        {tab === 'delivery' && menu.length > 0 && (
+          <div>
+            <p className="label">ยอดสั่งแต่ละเมนู (ไม่บังคับ)</p>
+            <div className="max-h-64 space-y-1 overflow-y-auto rounded-xl border border-latte p-2">
+              {menu.map((m) => (
+                <div key={m.id} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="min-w-0 flex-1 truncate">{m.name}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    inputMode="numeric"
+                    aria-label={`จำนวน ${m.name}`}
+                    className="input !w-20 !py-1.5 text-center"
+                    placeholder="0"
+                    value={qtys[m.id] ?? ''}
+                    onChange={(e) => setQtys({ ...qtys, [m.id]: e.target.value })}
+                  />
+                </div>
+              ))}
+            </div>
+            {itemsPicked.length > 0 && (
+              <p className="mt-1 text-xs text-mocha">รวม {itemsPicked.reduce((s, i) => s + i.qty, 0)} แก้ว จะไปแสดงในสถิติเมนูที่หน้าภาพรวม</p>
+            )}
+          </div>
+        )}
         {tab === 'delivery' && (
           <p className="text-xs text-mocha">ถ้าดูได้แต่ยอดที่ได้รับสุทธิ ให้ใส่เป็นยอดขายรวม แล้วเว้นค่าหักไว้ได้เลย</p>
         )}
@@ -176,9 +211,10 @@ export default function FinancePage() {
                 {r.kind === 'income' ? SOURCE[r.source] : r.category}
                 {r.orders_count > 0 && r.source !== 'pos' && ` · ${r.orders_count} ออเดอร์`}
               </p>
-              <p className="truncate text-xs text-mocha">
+              <p className="text-xs text-mocha">
                 {r.entry_date}
                 {r.note && ` · ${r.note}`}
+                {Array.isArray(r.items) && r.items.length > 0 && ` · ${r.items.map((i) => `${i.name} ×${i.qty}`).join(', ')}`}
                 {r.fee > 0 && ` · หัก ${baht(r.fee)}`}
               </p>
             </div>

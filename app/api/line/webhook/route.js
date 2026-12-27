@@ -37,8 +37,8 @@ export async function POST(req) {
         if (!o) continue;
         const msg =
           o.status === "slip_uploaded"
-            ? `CAFT ได้รับออเดอร์ #${o.order_no} แล้วค่ะ 🐾\nร้านกำลังตรวจสลิป เดี๋ยวแจ้งอีกครั้งเมื่อเครื่องดื่มพร้อมรับนะ`
-            : `CAFT ได้รับออเดอร์ #${o.order_no} แล้วค่ะ 🐾`;
+            ? `CAFT ได้รับออเดอร์ #${o.order_no} แล้วครับ 🐾\nร้านกำลังตรวจสลิป เดี๋ยวแจ้งอีกครั้งเมื่อเครื่องดื่มพร้อมรับนะครับ`
+            : `CAFT ได้รับออเดอร์ #${o.order_no} แล้วครับ 🐾`;
         await replyText(ev.replyToken, msg); // reply ไม่นับโควตา
       }
     } catch (e) {

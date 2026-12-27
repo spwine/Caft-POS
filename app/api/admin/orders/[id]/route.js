@@ -51,11 +51,11 @@ export async function PATCH(req, { params }) {
   const isGroup = order.line_user_id.startsWith('group:');
   if (!isGroup && process.env.NOTIFY_CUSTOMER !== 'false' && order.status !== status) {
     if (status === 'ready') {
-      await pushText(order.line_user_id, `☕ ออเดอร์ #${order.order_no} พร้อมรับแล้วค่ะ 🐾\nขอบคุณที่อุดหนุน CAFT นะคะ`);
+      await pushText(order.line_user_id, `☕ ออเดอร์ #${order.order_no} พร้อมรับแล้วครับ 🐾\nขอบคุณที่อุดหนุน CAFT นะครับ`);
     } else if (status === 'pending_payment') {
-      await pushText(order.line_user_id, `ออเดอร์ #${order.order_no}: ร้านตรวจสลิปไม่ผ่าน รบกวนแนบสลิปใหม่ในหน้าออเดอร์อีกครั้งนะคะ`);
+      await pushText(order.line_user_id, `ออเดอร์ #${order.order_no}: ร้านตรวจสลิปไม่ผ่าน รบกวนแนบสลิปใหม่ในหน้าออเดอร์อีกครั้งนะครับ`);
     } else if (status === 'cancelled') {
-      await pushText(order.line_user_id, `ออเดอร์ #${order.order_no} ถูกยกเลิก หากมีข้อสงสัยทักแชทร้านได้เลยค่ะ`);
+      await pushText(order.line_user_id, `ออเดอร์ #${order.order_no} ถูกยกเลิก หากมีข้อสงสัยทักแชทร้านได้เลยครับ`);
     }
   }
   return Response.json({ ok: true });

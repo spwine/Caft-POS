@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { jfetch } from '@/lib/client';
-import { baht, optText } from '@/lib/util';
+import { baht, optText, noteText } from '@/lib/util';
 
 let audioCtx = null;
 function beep() {
@@ -114,7 +114,7 @@ export default function OrdersPage() {
                 <ul className="text-sm">
                   {o.order_items.map((i, k) => (
                     <li key={k}>
-                      • {i.name}{optText(i) ? ` (${optText(i)})` : ''} × {i.qty}
+                      • {i.name}{optText(i) ? ` (${optText(i)})` : ''} × {i.qty}{noteText(i)}
                       {i.member && <span className="text-xs text-mocha"> — {i.member}</span>}
                     </li>
                   ))}

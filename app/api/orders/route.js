@@ -30,7 +30,7 @@ export async function POST(req) {
 
   const priced = await priceLines(
     sb,
-    items.map((i) => ({ item_id: i.item_id, choices: i.choices, qty: i.qty }))
+    items.map((i) => ({ item_id: i.item_id, choices: i.choices, qty: i.qty, note: i.note }))
   );
   if (priced.error) return bad(priced.error);
   const total = priced.lines.reduce((s, l) => s + l.unit_price * l.qty, 0);

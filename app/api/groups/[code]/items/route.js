@@ -17,7 +17,7 @@ export async function POST(req, { params }) {
   if (group.status !== 'open') return bad('ออเดอร์กลุ่มนี้ปิดรับเมนูแล้ว');
 
   const body = await req.json().catch(() => ({}));
-  const priced = await priceLines(sb, [{ item_id: body.item_id, choices: body.choices, qty: body.qty }]);
+  const priced = await priceLines(sb, [{ item_id: body.item_id, choices: body.choices, qty: body.qty, note: body.note }]);
   if (priced.error) return bad(priced.error);
 
   const { count: mine } = await sb
@@ -42,6 +42,7 @@ export async function POST(req, { params }) {
     options: l.options,
     unit_price: l.unit_price,
     qty: l.qty,
+    note: l.note,
   });
   if (error) return bad('เพิ่มรายการไม่สำเร็จ', 500);
   return Response.json({ ok: true });

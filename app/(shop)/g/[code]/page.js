@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useLiff } from '@/components/LiffProvider';
 import ItemSheet from '@/components/ItemSheet';
-import { baht, optText } from '@/lib/util';
+import { baht, optText, noteText } from '@/lib/util';
 
 // หน้าสั่งแบบกลุ่ม: เปิดผ่านลิงก์ที่แอดมินแชร์เท่านั้น ไม่มีทางเข้าจากหน้าเมนูปกติ
 export default function GroupPage() {
@@ -39,10 +39,10 @@ export default function GroupPage() {
     return () => clearInterval(t);
   }, [ready, user, load]);
 
-  async function addItem(choices, qty) {
+  async function addItem(choices, qty, note) {
     await api(`/api/groups/${code}/items`, {
       method: 'POST',
-      body: { item_id: picked.id, choices: choices.map((c) => c.id), qty },
+      body: { item_id: picked.id, choices: choices.map((c) => c.id), qty, note },
     });
     await load();
   }
@@ -89,6 +89,7 @@ export default function GroupPage() {
               <div className="min-w-0 flex-1">
                 <p className="font-bold">{i.name} × {i.qty}</p>
                 {optText(i) && <p className="truncate text-xs text-mocha">{optText(i)}</p>}
+                {i.note && <p className="truncate text-xs text-mocha">📝 {i.note}</p>}
               </div>
               <p className="font-semibold">{baht(i.unit_price * i.qty)}</p>
               {open && (
@@ -105,7 +106,7 @@ export default function GroupPage() {
             <div className="card space-y-1 text-sm">
               {others.map((i) => (
                 <div key={i.id} className="flex justify-between gap-2">
-                  <span className="truncate">{i.member_name}: {i.name}{optText(i) ? ` (${optText(i)})` : ''} × {i.qty}</span>
+                  <span className="truncate">{i.member_name}: {i.name}{optText(i) ? ` (${optText(i)})` : ''} × {i.qty}{noteText(i)}</span>
                 </div>
               ))}
             </div>

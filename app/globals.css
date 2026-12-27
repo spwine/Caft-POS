@@ -7,8 +7,12 @@
   --color-espresso: #3b2a20;
   --color-mocha: #6f4e37;
   --color-caramel: #c8873a;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Noto Sans Thai", system-ui, sans-serif;
+  /* สีแบรนด์ CAFT — ใช้เฉพาะปุ่มส่งออเดอร์ ตัวหนังสือบนสีนี้เป็น #FFF5E6 */
+  --color-brand: #ff5c1a;
+  --color-brand-text: #fff5e6;
+  /* Poppins ไม่มีตัวอักษรไทย ตัวไทยจึงใช้ Noto Sans Thai ต่อท้าย */
+  --font-sans: "Poppins", "Noto Sans Thai", system-ui, sans-serif;
+  --font-display: "Poppins", "Noto Sans Thai", system-ui, sans-serif;
 }
 
 body {
@@ -25,6 +29,9 @@ body {
   }
   .btn-accent {
     @apply bg-caramel text-white;
+  }
+  .btn-order {
+    @apply bg-brand text-brand-text text-lg font-bold;
   }
   .btn-ghost {
     @apply bg-latte/60 text-espresso;

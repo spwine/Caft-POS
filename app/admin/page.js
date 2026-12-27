@@ -63,7 +63,7 @@ export default function Dashboard() {
       </button>
 
       {d.pendingSlips > 0 && (
-        <Link href="/admin/orders" className="block rounded-2xl bg-caramel p-4 font-bold text-white">
+        <Link href="/admin/orders" className="block rounded-2xl bg-espresso p-4 font-bold text-cream">
           🔔 มี {d.pendingSlips} ออเดอร์รอตรวจสลิป →
         </Link>
       )}
@@ -105,13 +105,13 @@ export default function Dashboard() {
         {stats && stats.items.length === 0 && <p className="py-4 text-center text-sm text-mocha">ยังไม่มีออเดอร์ที่ยืนยันแล้วในช่วงนี้</p>}
         {stats && stats.items.length > 0 && (
           <>
-            <p className="text-xs text-mocha">รวม {stats.totalQty} แก้ว · {baht(stats.totalRevenue)} (นับเฉพาะออเดอร์ที่ยืนยันรับเงินแล้ว)</p>
+            <p className="text-xs text-mocha">รวม {stats.totalQty} แก้ว (delivery {stats.totalDelivery}) · ยอดหน้าร้าน {baht(stats.totalRevenue)} · นับเฉพาะออเดอร์ที่ยืนยันรับเงินแล้ว</p>
             <div className="space-y-2">
               {stats.items.slice(0, 15).map((i, idx) => (
                 <div key={i.name}>
                   <div className="flex justify-between gap-2 text-sm">
                     <span className="truncate font-semibold">{idx + 1}. {i.name}</span>
-                    <span className="shrink-0 font-bold">{i.qty} <span className="text-xs font-normal text-mocha">· {baht(i.revenue)}</span></span>
+                    <span className="shrink-0 font-bold">{i.qty} <span className="text-xs font-normal text-mocha">· ร้าน {i.shop} / delivery {i.delivery}</span></span>
                   </div>
                   <div className="mt-1 h-2 rounded-full bg-latte/50">
                     <div className="h-2 rounded-full bg-caramel" style={{ width: `${Math.max(4, (i.qty / stats.items[0].qty) * 100)}%` }} />

@@ -18,7 +18,7 @@ export async function GET(req, { params }) {
 
   const { data: rows } = await sb
     .from('group_order_items')
-    .select('id,line_user_id,member_name,name,options,unit_price,qty')
+    .select('id,line_user_id,member_name,name,options,unit_price,qty,note')
     .eq('group_id', group.id)
     .order('id');
   const items = (rows || []).map(({ line_user_id, ...r }) => ({ ...r, mine: line_user_id === user.id }));

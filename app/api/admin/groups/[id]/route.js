@@ -22,7 +22,7 @@ export async function GET(_req, { params }) {
   const members = new Map();
   for (const i of items) {
     const m = members.get(i.line_user_id) || { name: i.member_name, items: [], total: 0 };
-    m.items.push({ id: i.id, name: i.name, options: i.options, qty: i.qty, unit_price: Number(i.unit_price) });
+    m.items.push({ id: i.id, name: i.name, options: i.options, note: i.note, qty: i.qty, unit_price: Number(i.unit_price) });
     m.total += Number(i.unit_price) * i.qty;
     members.set(i.line_user_id, m);
   }
@@ -78,6 +78,7 @@ export async function PATCH(req, { params }) {
         options: i.options,
         unit_price: i.unit_price,
         qty: i.qty,
+        note: i.note || '',
         member: i.member_name,
       }))
     );

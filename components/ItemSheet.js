@@ -24,6 +24,7 @@ export default function ItemSheet({ item, onClose, onAdd, confirmLabel = 'เพ
     return init;
   });
   const [qty, setQty] = useState(1);
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -52,8 +53,8 @@ export default function ItemSheet({ item, onClose, onAdd, confirmLabel = 'เพ
     setBusy(true);
     setErr('');
     try {
-      if (onAdd) await onAdd(choices, qty);
-      else add(item, choices, qty);
+      if (onAdd) await onAdd(choices, qty, note.trim());
+      else add(item, choices, qty, note);
       onClose();
     } catch (e) {
       setErr(e.message);
@@ -104,6 +105,18 @@ export default function ItemSheet({ item, onClose, onAdd, confirmLabel = 'เพ
             </div>
           </div>
         ))}
+
+        <div className="mt-4">
+          <label className="label" htmlFor="item-note">โน้ตถึงร้าน (ไม่บังคับ)</label>
+          <input
+            id="item-note"
+            className="input"
+            value={note}
+            maxLength={100}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="เช่น หวานน้อยมาก, ไม่ใส่ฝา"
+          />
+        </div>
 
         {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
 

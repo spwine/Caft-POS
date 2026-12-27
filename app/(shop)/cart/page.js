@@ -25,7 +25,7 @@ export default function CartPage() {
         method: 'POST',
         body: {
           note,
-          items: lines.map((l) => ({ item_id: l.item_id, choices: l.choices.map((c) => c.id), qty: l.qty })),
+          items: lines.map((l) => ({ item_id: l.item_id, choices: l.choices.map((c) => c.id), qty: l.qty, note: l.note })),
         },
       });
       clear();
@@ -46,12 +46,13 @@ export default function CartPage() {
   }
 
   return (
-    <div className="space-y-4 p-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 pb-4">
+      <div className="flex items-center justify-between px-4 pt-4">
         <Link href="/" className="text-sm font-semibold text-mocha">← เมนู</Link>
         <h1 className="font-display text-xl font-bold">ตะกร้า</h1>
         <span className="w-10" />
       </div>
+      <div className="space-y-4 px-4">
 
       <div className="card divide-y divide-latte/70">
         {lines.map((l) => (
@@ -59,6 +60,7 @@ export default function CartPage() {
             <div className="min-w-0 flex-1">
               <p className="font-bold">{l.name}</p>
               {l.choices.length > 0 && <p className="text-xs text-mocha">{l.choices.map((c) => c.name).join(' · ')}</p>}
+              {l.note && <p className="text-xs text-mocha">📝 {l.note}</p>}
               <p className="text-sm">{baht(l.unit)}</p>
             </div>
             <div className="flex items-center gap-2">
@@ -90,10 +92,11 @@ export default function CartPage() {
 
       {(err || error) && <p className="text-sm text-red-600">{err || error}</p>}
 
-      <button className="btn btn-accent w-full py-4 text-base" disabled={busy || !ready || !user || !profile} onClick={submit}>
+      <button className="btn btn-order w-full py-4" disabled={busy || !ready || !user || !profile} onClick={submit}>
         {busy ? 'กำลังสร้างออเดอร์…' : `สั่งซื้อ · ${baht(total)}`}
       </button>
       <p className="text-center text-xs text-mocha">หลังสั่งจะแสดง QR PromptPay ให้โอนและแนบสลิป</p>
+      </div>
     </div>
   );
 }

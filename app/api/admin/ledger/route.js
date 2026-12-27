@@ -33,6 +33,18 @@ export async function POST(req) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(b.entry_date || '')) return Response.json({ error: 'วันที่ไม่ถูกต้อง' }, { status: 400 });
   if (kind === 'income' && fee > amount) return Response.json({ error: 'ค่าหักมากกว่ายอดขาย' }, { status: 400 });
 
+  // ยอดสั่งต่อเมนู (ใช้กับรายรับ delivery): รวมรายการซ้ำ ตัดจำนวนที่ไม่ถูกต้อง
+  const merged = new Map();
+  for (const it of Array.isArray(b.items) ? b.items.slice(0, 100) : []) {
+    const id = Number(it?.item_id);
+    const qty = Math.min(9999, parseInt(it?.qty, 10) || 0);
+    if (!id || qty <= 0) continue;
+    const cur = merged.get(id) || { item_id: id, name: String(it.name || '').slice(0, 80), qty: 0 };
+    cur.qty += qty;
+    merged.set(id, cur);
+  }
+  const items = kind === 'income' ? [...merged.values()] : [];
+
   const { data, error } = await db()
     .from('ledger')
     .insert({
@@ -44,6 +56,7 @@ export async function POST(req) {
       fee: kind === 'expense' ? 0 : fee,
       orders_count: Math.max(0, parseInt(b.orders_count, 10) || 0),
       note: String(b.note || '').slice(0, 200),
+      items,
     })
     .select()
     .single();

@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Icon } from '@/components/Icons';
 
 const TABS = [
-  { href: '/admin', label: 'ภาพรวม', icon: '🏠' },
-  { href: '/admin/orders', label: 'ออเดอร์', icon: '🧾' },
-  { href: '/admin/menu', label: 'เมนู', icon: '☕' },
-  { href: '/admin/finance', label: 'บัญชี', icon: '💰' },
-  { href: '/admin/settings', label: 'ตั้งค่า', icon: '⚙️' },
+  { href: '/admin', label: 'ภาพรวม', icon: 'Home' },
+  { href: '/admin/orders', label: 'ออเดอร์', icon: 'Orders' },
+  { href: '/admin/menu', label: 'เมนู', icon: 'Menu' },
+  { href: '/admin/finance', label: 'บัญชี', icon: 'Money' },
+  { href: '/admin/settings', label: 'ตั้งค่า', icon: 'Settings' },
 ];
 
 export default function AdminShell({ children }) {
@@ -29,10 +30,13 @@ export default function AdminShell({ children }) {
               <Link
                 key={t.href}
                 href={t.href}
-                className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-semibold ${active ? 'text-caramel' : 'text-mocha'}`}
+                aria-current={active ? 'page' : undefined}
+                className="flex flex-1 flex-col items-center gap-0.5 py-1.5 text-xs font-semibold text-mocha"
               >
-                <span className="text-xl leading-none">{t.icon}</span>
-                {t.label}
+                <span className={`flex h-8 w-14 items-center justify-center transition ${active ? 'text-caramel' : ''}`}>
+                  <Icon name={t.icon} solid={active} className="h-6 w-6" />
+                </span>
+                <span className={active ? 'text-caramel' : ''}>{t.label}</span>
               </Link>
             );
           })}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { jfetch } from '@/lib/client';
-import { baht, optText } from '@/lib/util';
+import { baht, optText, noteText } from '@/lib/util';
 
 const LIFF_ID = process.env.NEXT_PUBLIC_LIFF_ID;
 const linkOf = (code) => `https://liff.line.me/${LIFF_ID}/g/${code}`;
@@ -142,7 +142,7 @@ export default function GroupsPage() {
                   <span>{baht(m.total)}</span>
                 </div>
                 {m.items.map((i) => (
-                  <p key={i.id} className="text-xs text-mocha">• {i.name}{optText(i) ? ` (${optText(i)})` : ''} × {i.qty}</p>
+                  <p key={i.id} className="text-xs text-mocha">• {i.name}{optText(i) ? ` (${optText(i)})` : ''} × {i.qty}{noteText(i)}</p>
                 ))}
               </div>
             ))}

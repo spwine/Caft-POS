@@ -25,12 +25,33 @@ export async function GET(req) {
       .range(from, from + PAGE - 1);
     if (error) return Response.json({ error: error.message }, { status: 500 });
     for (const r of data) {
-      const a = agg.get(r.name) || { name: r.name, qty: 0, revenue: 0 };
+      const a = agg.get(r.name) || { name: r.name, qty: 0, revenue: 0, shop: 0, delivery: 0 };
       a.qty += r.qty;
+      a.shop += r.qty;
       a.revenue += Number(r.unit_price) * r.qty;
       agg.set(r.name, a);
     }
     if (data.length < PAGE) break;
+  }
+
+  // ยอดสั่งต่อเมนูที่แอดมินกรอกเองจากรายรับ delivery (ไม่มีราคาต่อเมนู จึงนับเป็นจำนวนอย่างเดียว)
+  const { data: led, error: le } = await sb
+    .from('ledger')
+    .select('items')
+    .eq('kind', 'income')
+    .neq('source', 'pos')
+    .gte('entry_date', startDate)
+    .lte('entry_date', today);
+  if (le) return Response.json({ error: le.message }, { status: 500 });
+  for (const row of led || []) {
+    for (const it of Array.isArray(row.items) ? row.items : []) {
+      const q = Number(it.qty) || 0;
+      if (!it.name || q <= 0) continue;
+      const a = agg.get(it.name) || { name: it.name, qty: 0, revenue: 0, shop: 0, delivery: 0 };
+      a.qty += q;
+      a.delivery += q;
+      agg.set(it.name, a);
+    }
   }
   const items = [...agg.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue);
   return Response.json({
@@ -39,5 +60,6 @@ export async function GET(req) {
     items,
     totalQty: items.reduce((s, i) => s + i.qty, 0),
     totalRevenue: items.reduce((s, i) => s + i.revenue, 0),
+    totalDelivery: items.reduce((s, i) => s + i.delivery, 0),
   });
 }
